@@ -402,10 +402,17 @@ jobs:
       - run: yarn cf build
       - run: yarn cf deploy --prebuilt --dry-run
       - if: github.event_name == 'push'
-        run: yarn cf deploy --prebuilt
+        run: |
+          if [ -z "$TMDB_READ_TOKEN" ]; then
+            echo "Set the TMDB_READ_TOKEN GitHub secret before deploy."
+            exit 1
+          fi
+          printf 'TMDB_READ_TOKEN=$TMDB_READ_TOKEN\n' > "$RUNNER_TEMP/worker-secrets.env"
+          yarn cf deploy --prebuilt --secrets-file "$RUNNER_TEMP/worker-secrets.env"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TMDB_READ_TOKEN: ${{ secrets.TMDB_READ_TOKEN }}
 ```
 
 Pin `cf` as a development dependency so CI uses the repo version.
@@ -567,7 +574,7 @@ Store the copied token in GitHub as `CLOUDFLARE_API_TOKEN`.
 
 ### 5. Add the Cloudflare values to GitHub secrets
 
-Add the two CI values as repository secrets. Do not add them as plain workflow text.
+Add the CI values as repository secrets. Do not add them as plain workflow text.
 
 Dashboard steps:
 
@@ -584,18 +591,23 @@ Dashboard steps:
 11. Set Name to `CLOUDFLARE_ACCOUNT_ID`.
 12. Paste the account ID into Secret.
 13. Select Add secret.
+14. Select New repository secret again.
+15. Set Name to `TMDB_READ_TOKEN`.
+16. Paste the TMDB read access token into Secret.
+17. Select Add secret.
 
 GitHub CLI steps, from the repo root:
 
 ```sh
 gh secret set CLOUDFLARE_API_TOKEN
 gh secret set CLOUDFLARE_ACCOUNT_ID
+gh secret set TMDB_READ_TOKEN
 gh secret list
 ```
 
 `gh secret set` prompts for the value. Paste the value at the prompt. Do not pass the value on the command line.
 
-Confirm that `gh secret list` shows both names. The list does not show the secret values.
+Confirm that `gh secret list` shows all three names. The list does not show the secret values.
 
 The workflow reads the secrets only in the deploy step:
 
@@ -603,11 +615,12 @@ The workflow reads the secrets only in the deploy step:
 env:
   CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
   CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  TMDB_READ_TOKEN: ${{ secrets.TMDB_READ_TOKEN }}
 ```
 
 Pull requests from forks cannot read GitHub secrets. The dry-run step must work without them.
 
-Do not store the TMDB key as a GitHub Actions client env value.
+Do not store the TMDB key as a GitHub Actions client env value. The deploy step may read `TMDB_READ_TOKEN` only to write a secrets file for `cf deploy --secrets-file`.
 
 ### 6. Create the TMDB API key and read access token
 
@@ -646,9 +659,11 @@ Copy the credentials:
 
 Keep both values in a password manager. Do not put either value in `.env.development`, `src/config.ts`, a `VITE_` variable, or a GitHub client env value.
 
-The first fixture deploy does not call TMDB. You can create the TMDB key now and store it later as a Worker secret.
+The first fixture deploy does not call TMDB. The Worker still requires `TMDB_READ_TOKEN` at deploy time because `cloudflare.config.ts` declares that secret.
 
-When the Worker exists, store the preferred credential as a Worker secret:
+A new Worker cannot receive a secret in advance. The first deploy must pass the secret with `--secrets-file`. Store `TMDB_READ_TOKEN` as a GitHub secret so CI can upload it during that first deploy.
+
+When the Worker already exists, you can also rotate the secret:
 
 1. Recheck `cf workers secrets --help`.
 2. Run `cf workers secrets update TMDB_READ_TOKEN --worker <WORKER_NAME>` if you use the read access token.
@@ -669,7 +684,7 @@ Before the first `develop` deploy, confirm all of these items:
 - No `VITE_MOVIE_DB_API_KEY` or `REACT_APP_MOVIE_DB_API_KEY` exists in client code.
 - `/api/*` runs the Worker first.
 - `cf auth whoami` succeeds on the machine that runs `cf init`.
-- GitHub secrets exist for the API token and account ID.
+- GitHub secrets exist for the API token, account ID, and TMDB read token.
 - The TMDB key is a Worker secret, not a client env value.
 - The workflow deploys only on push to `develop`.
 - `.gitignore` excludes local Cloudflare output and secret files.
@@ -694,6 +709,7 @@ Before the first `develop` deploy, confirm all of these items:
 - A Worker proxy that forwards any URL becomes an open proxy. Allow only the TMDB paths this app uses.
 - A live TMDB deploy without the Worker secret will fail or tempt a client key. Do not add a client key as a fallback.
 - The first CI deploy can fail if the token cannot create a Worker.
+- The first CI deploy fails if `TMDB_READ_TOKEN` is missing from GitHub secrets or from `--secrets-file`.
 - Recheck `cf deploy --help` when the Action is written.
 - `src/config.ts` still reads `VITE_MOVIE_DB_API_KEY`. Remove that client path before any live TMDB deploy.
 
@@ -712,11 +728,11 @@ Before the first `develop` deploy, confirm all of these items:
 2. Sign in with `cf auth login`.
 3. Copy the Cloudflare account ID.
 4. Create the Cloudflare API token.
-5. Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to GitHub secrets.
+5. Add `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `TMDB_READ_TOKEN` to GitHub secrets.
 6. Create the TMDB API key and read access token. Store them outside the repo.
 7. Run `cf init .` and add the TMDB Worker proxy.
 8. Point the client API at `/api` and remove the client TMDB key.
-9. Store the TMDB credential as a Worker secret.
+9. Pass `TMDB_READ_TOKEN` to the first deploy with `--secrets-file`.
 10. Add the `develop` GitHub Action.
 11. Push `develop` and confirm the Cloudflare URL.
 

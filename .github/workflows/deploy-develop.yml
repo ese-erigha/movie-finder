@@ -24,7 +24,14 @@ jobs:
           VITE_USE_FIXTURES: "true"
       - run: yarn cf deploy --prebuilt --dry-run
       - if: github.event_name == 'push'
-        run: yarn cf deploy --prebuilt
+        run: |
+          if [ -z "$TMDB_READ_TOKEN" ]; then
+            echo "Set the TMDB_READ_TOKEN GitHub secret before deploy."
+            exit 1
+          fi
+          printf 'TMDB_READ_TOKEN=$TMDB_READ_TOKEN\n' > "$RUNNER_TEMP/worker-secrets.env"
+          yarn cf deploy --prebuilt --secrets-file "$RUNNER_TEMP/worker-secrets.env"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TMDB_READ_TOKEN: ${{ secrets.TMDB_READ_TOKEN }}
