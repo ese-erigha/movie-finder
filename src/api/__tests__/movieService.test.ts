@@ -1,3 +1,9 @@
+vi.mock('config', () => ({
+  useFixtures: false,
+}));
+
+// Import after the config mock so the service uses the live API path.
+/* eslint-disable import/first */
 import { axiosInstance } from 'api/httpClient';
 import {
   getGenres,
@@ -10,6 +16,7 @@ import {
 } from 'api/movieService';
 import { movie, genres, images, moviesResponse, personnelResponse, imageResponse } from 'fixtures';
 import { ImageResponse } from 'types';
+/* eslint-enable import/first */
 
 vi.mock('api/httpClient');
 

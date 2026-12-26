@@ -10,7 +10,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CF_SEND_TELEMETRY: "false"
-      VITE_USE_FIXTURES: "true"
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -21,6 +20,8 @@ jobs:
       - run: yarn lint:eslint
       - run: yarn test
       - run: yarn build
+        env:
+          VITE_USE_FIXTURES: "true"
       - run: yarn cf deploy --prebuilt --dry-run
       - if: github.event_name == 'push'
         run: yarn cf deploy --prebuilt
