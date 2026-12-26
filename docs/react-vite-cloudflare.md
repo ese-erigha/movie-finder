@@ -349,16 +349,16 @@ Do not run `cf init` for the first time in CI. CI automatic configuration can ed
 - The first deploy prints a `workers.dev` URL.
 - A custom domain is optional and out of scope for the first deploy.
 
-### Fixture data on the deployed develop site
+### Live TMDB data on the deployed develop site
 
-The current local app uses fixtures so it can run with no TMDB key.
+The local app can still use fixtures so it can run with no TMDB key.
 
-For the first `develop` deploy, keep fixture mode on:
+The `develop` deploy now uses live TMDB data:
 
-- Set `VITE_USE_FIXTURES=true` in the Cloudflare build environment.
+- Set `VITE_USE_FIXTURES=false` in the Cloudflare build environment.
+- Keep the TMDB read token as the Worker secret `TMDB_READ_TOKEN`.
 - Do not put a TMDB key in the client bundle.
-
-A later live deploy can turn fixtures off. That live deploy must use the Worker proxy and a Worker secret. Do not set a client TMDB key.
+- The browser calls `/api`. The Worker adds the secret and calls TMDB.
 
 ## Phase 4: GitHub Action on develop
 
@@ -389,7 +389,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CF_SEND_TELEMETRY: "false"
-      VITE_USE_FIXTURES: "true"
+      VITE_USE_FIXTURES: "false"
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -680,7 +680,7 @@ Before the first `develop` deploy, confirm all of these items:
 - `develop` contains the Vite app and `cloudflare.config.ts`.
 - `yarn build` succeeds on Node 24.
 - SPA fallback is set to `single-page-application`.
-- `VITE_USE_FIXTURES=true` for the first develop deploy.
+- `VITE_USE_FIXTURES=false` for the develop deploy.
 - No `VITE_MOVIE_DB_API_KEY` or `REACT_APP_MOVIE_DB_API_KEY` exists in client code.
 - `/api/*` runs the Worker first.
 - `cf auth whoami` succeeds on the machine that runs `cf init`.
@@ -693,14 +693,14 @@ Before the first `develop` deploy, confirm all of these items:
 ## Verification after deploy
 
 - Open the `workers.dev` URL.
-- Confirm `/movies` loads fixture posters.
+- Confirm `/movies` loads live TMDB posters.
 - Open a movie card and refresh the detail URL.
 - Search for `dune`.
 - Search for a title that does not exist.
 - Confirm the GitHub footer link still opens the repo.
 - Confirm the Action log shows a successful `cf deploy --prebuilt`.
 - Search the built JavaScript for the TMDB key. The key must be absent.
-- With fixtures off, confirm browser requests go to `/api` and do not include `api_key`.
+- Confirm browser requests go to `/api` and do not include `api_key`.
 
 ## Risks
 

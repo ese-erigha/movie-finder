@@ -21,7 +21,7 @@ jobs:
       - run: yarn test
       - run: yarn build
         env:
-          VITE_USE_FIXTURES: "true"
+          VITE_USE_FIXTURES: "false"
       - run: yarn cf deploy --prebuilt --dry-run
       - if: github.event_name == 'push'
         run: |
