@@ -71,6 +71,7 @@ typings/
 # dotenv environment variables file
 .env
 .env.test
+.env.var
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache
@@ -105,3 +106,11 @@ dist
 
 # Build directory
 build/
+
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example
+.cloudflare/

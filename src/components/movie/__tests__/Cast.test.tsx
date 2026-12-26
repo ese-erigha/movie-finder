@@ -14,13 +14,13 @@ describe('Cast', () => {
     expect(heading.textContent).toEqual('Actors');
   });
 
-  test('should render subset of actors when switcher is unchecked', () => {
+  test('when show all is unchecked, then it renders the first eight actors', () => {
     const input = screen.getByRole('checkbox');
     expect(input).toBeInTheDocument();
     expect(input).not.toBeChecked();
     const actorListWrapper = screen.getByTestId('actor-list');
     expect(actorListWrapper).toBeInTheDocument();
-    expect(actorListWrapper.childElementCount).toEqual(6);
+    expect(actorListWrapper.childElementCount).toEqual(8);
   });
 
   test('should render all actors when switcher is checked', () => {

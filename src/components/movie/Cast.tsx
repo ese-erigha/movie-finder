@@ -6,9 +6,11 @@ type Props = {
   actors: Personnel[];
 };
 
+const COLLAPSED_CAST_COUNT = 8;
+
 const Cast = ({ actors }: Props) => {
   const [showAll, setShowAll] = useState(false);
-  const actorsToShow = showAll ? actors : actors.slice(0, 6);
+  const actorsToShow = showAll ? actors : actors.slice(0, COLLAPSED_CAST_COUNT);
 
   return (
     <section className="movie-cast">

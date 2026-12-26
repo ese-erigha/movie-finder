@@ -100,7 +100,7 @@ main {
 
 .movie-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 18px;
 }
 
@@ -144,6 +144,12 @@ main {
   font-size: 0.85rem;
 }
 
+@media screen and (max-width: 991px) {
+  .movie-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 @media screen and (max-width: 767px) {
   .app-shell {
     width: min(1180px, calc(100% - 20px));
@@ -153,5 +159,9 @@ main {
   .hero {
     min-height: 320px;
     padding: 24px;
+  }
+
+  .movie-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
