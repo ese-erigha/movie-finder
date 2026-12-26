@@ -1,117 +1,80 @@
 .movie-backdrop {
-  background-color: $black;
-  animation: animateOpacity 1s ease;
-  animation-iteration-count: 1;
-  animation-fill-mode: none;
-  animation-play-state: running;
+  position: fixed;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
   z-index: -1;
-  top: 50px;
 }
+
+.detail-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
 .movie {
-  margin-top: 70px;
-  background-color: rgba(0, 0, 0, 0.5);
-  color: $gray-300;
-  position: relative;
   display: grid;
-  grid-template:
-    'image info'
-    'image stat';
-  justify-content: start;
+  grid-template-columns: 240px 1fr;
+  gap: 28px;
+  padding: 24px;
+  border-radius: 28px;
+  background: rgba(18, 18, 24, 0.82);
+  border: 1px solid $line;
+}
 
-  grid-template-columns: 300px 1fr;
+.movie__img {
+  width: 100%;
+  border-radius: 18px;
+}
 
-  @media screen and (max-width: 991px) {
-    display: grid;
-    grid-template:
-      'image info'
-      'stat stat';
+.movie__info h1 {
+  margin: 6px 0 8px;
+  font-size: clamp(2rem, 4vw, 3.4rem);
+}
+
+.movie__tagline {
+  color: $accent;
+  font-weight: 500;
+}
+
+.movie__rating {
+  display: inline-grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 2px solid $accent;
+  color: $accent;
+  font-weight: 700;
+  margin: 8px 0 16px;
+}
+
+.movie__overview {
+  color: #eceaf4;
+  font-size: 1.05rem;
+}
+
+.movie__genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.movie__stat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  color: $muted;
+}
+
+@media screen and (max-width: 767px) {
+  .movie {
+    grid-template-columns: 1fr;
   }
 
-  @media screen and (max-width: 767px) {
-    display: grid;
-    grid-template:
-      'info'
-      'image'
-      'stat';
-    justify-items: center;
-  }
-  h2 {
-    color: $warning;
-    margin-right: 30px;
-  }
-
-  &__tagline {
-    animation: animateOpacity 2s ease;
-    margin-bottom: 15px;
-    font-size: 1.2em;
-  }
-
-  &__icon {
-    font-size: 1.5em;
-    display: inline-block;
-    margin-right: 10px;
-  }
-
-  .badge {
-    margin-right: 10px;
-    font-size: 1em;
-    font-weight: 100;
-  }
-
-  &__control {
-    margin-bottom: 20px;
-  }
-
-  &__info {
-    grid-area: info;
-  }
-
-  &__rating {
-    position: absolute;
-    top: 7px;
-    right: 7px;
-    margin: 4px;
-    background-color: transparent;
-    padding: 8px;
-    text-align: center;
-    display: inline-block;
-    z-index: 100;
-    width: 55px;
-    font-size: $font-size-lg;
-    border-radius: 50%;
-    border: 2px $success solid;
-  }
-
-  &__img {
-    width: 300px;
-    grid-area: image;
-    animation: animateScale 1s ease;
-    @media screen and (max-width: 767px) {
-      margin-bottom: 20px;
-    }
-  }
-
-  &__overview {
-    font-size: 1.2em;
-    font-weight: 300;
-    margin-bottom: 20px;
-  }
-
-  &__stat {
-    background-color: rgba(0, 0, 0, 0.8);
-    width: 100%;
-    padding: 15px;
-    font-size: 1em;
-    color: $gray-500;
-    grid-area: stat;
-    align-self: end;
-    div {
-      display: flex;
-      align-items: center;
-
-      @media screen and (max-width: 767px) {
-        flex-direction: column;
-      }
-    }
+  .movie__img {
+    max-width: 220px;
   }
 }

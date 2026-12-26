@@ -5,10 +5,9 @@ import { Movie } from 'types';
 const BackDrop = ({ backdrop_path }: Movie) => (
   <div
     data-testid="backdrop"
-    className="movie-backdrop w-100 h-100 position-fixed fixed-top"
+    className="movie-backdrop"
     style={{
-      backgroundSize: 'cover',
-      backgroundImage: `linear-gradient(rgba(0,0,0,.5), rgba(0,0,0, .5)), url("${
+      backgroundImage: `linear-gradient(180deg, rgba(7,7,10,.35), rgba(7,7,10,.96)), url("${
         MOVIE_DB_IMAGE_URL.large + backdrop_path
       }")`,
     }}

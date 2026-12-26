@@ -11,23 +11,25 @@ import { genres, moviesResponse } from 'fixtures';
 import userEvent from '@testing-library/user-event';
 import { route } from 'routes';
 
-jest.mock('api/genreService');
-jest.mock('api/movieService');
+vi.mock('api/genreService');
+vi.mock('api/movieService');
 
 const mockSearchMovies = searchMovies as jest.MockedFunction<typeof searchMovies>;
 const mockFetchGenres = fetchGenres as jest.MockedFunction<typeof fetchGenres>;
-const setGenres = jest.fn();
-const mockHistoryPush = jest.fn();
+const setGenres = vi.fn();
+const mockHistoryPush = vi.fn();
 const query = 'red';
 
-jest.mock('react-router-dom', () => ({
+vi.mock('react-router-dom', async () => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  ...(jest.requireActual('react-router-dom') as any),
-  __esModule: true,
-  useHistory: () => ({
-    push: mockHistoryPush,
-  }),
-}));
+  const actual = await vi.importActual<any>('react-router-dom');
+  return {
+    ...actual,
+    useHistory: () => ({
+      push: mockHistoryPush,
+    }),
+  };
+});
 
 describe('Search', () => {
   beforeEach(() => {
@@ -84,7 +86,7 @@ describe('Search', () => {
     expect(items[4].firstChild?.textContent).toEqual('4');
     expect(items[5].firstChild?.textContent).toEqual('→');
 
-    window.scrollTo = jest.fn();
+    window.scrollTo = vi.fn();
 
     // Fire click event on pagination
     userEvent.click(screen.getByText(/4/));
@@ -111,5 +113,23 @@ describe('Search', () => {
     await waitFor(() => expect(screen.queryByTestId('movie-list')).not.toBeInTheDocument());
     const searchString = `No search results for "${query}"`;
     expect(screen.getByText(new RegExp(searchString))).toBeInTheDocument();
+  });
+
+  test('when the search request fails, then it shows the error state', async () => {
+    mockSearchMovies.mockRejectedValueOnce(new Error('network'));
+    const history = createMemoryHistory();
+    history.push(`/search/${query}`);
+    render(
+      <HelmetProvider>
+        <AppContextProvider>
+          <Router history={history}>
+            <Route path={route.search}>
+              <Search />
+            </Route>
+          </Router>
+        </AppContextProvider>
+      </HelmetProvider>,
+    );
+    await waitFor(() => expect(screen.getByTestId('error-state')).toBeInTheDocument());
   });
 });

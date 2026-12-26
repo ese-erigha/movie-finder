@@ -1,9 +1,7 @@
 import React from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import classNames from 'classnames';
 import Navbar from 'react-bootstrap/Navbar';
-import Nav from 'react-bootstrap/Nav';
-import Container from 'react-bootstrap/Container';
 import Search from 'components/SearchForm';
 import { getPathsFromCurrentLocation, routeFilters } from 'helper';
 import { WEBSITE_NAME } from '../constants';
@@ -19,40 +17,26 @@ const getRouteFilterKey = (pathname: string) => {
 const NavBar = () => {
   const { pathname } = useLocation();
   const routeFilterKey = getRouteFilterKey(pathname);
-  const navItems = routeFilters.map((item) => {
-    const navItemClass = classNames({
-      filter: true,
-      // active: item.key === routeFilterKey,
-    });
-
-    return (
-      <Nav.Item key={item.value}>
-        <Nav.Link href={`/${HOME_PATH}/${item.key}`} className={navItemClass}>
-          {item.value}
-        </Nav.Link>
-      </Nav.Item>
-    );
-  });
 
   return (
-    <Navbar fixed="top" bg="dark" variant="dark" expand="md" className="nav-menu bg-black">
-      <Container>
-        <Navbar.Brand href="/">{WEBSITE_NAME}</Navbar.Brand>
-        <Navbar.Toggle aria-controls="responsive-navbar-nav" />
-        <Navbar.Collapse id="responsive-navbar-nav">
-          <Nav activeKey={`/${HOME_PATH}/${routeFilterKey}`} className="mr-auto">
-            {navItems}
-          </Nav>
-          <Nav>
-            <Nav.Item>
-              {/* Fixed issue with spacebar text in search via https://github.com/react-bootstrap/react-bootstrap/issues/2934   */}
-              <div className="nav-link">
-                <Search />
-              </div>
-            </Nav.Item>
-          </Nav>
-        </Navbar.Collapse>
-      </Container>
+    <Navbar fixed="top" className="nav-menu">
+      <div className="nav-menu__bar">
+        <Navbar.Brand as={Link} to="/">
+          {WEBSITE_NAME}
+        </Navbar.Brand>
+        <nav className="nav-menu__filters" aria-label="Movie categories">
+          {routeFilters.map((item) => (
+            <Link
+              key={item.key}
+              to={`/${HOME_PATH}/${item.key}`}
+              className={classNames('filter', { active: item.key === routeFilterKey })}
+            >
+              {item.value}
+            </Link>
+          ))}
+        </nav>
+        <Search />
+      </div>
     </Navbar>
   );
 };

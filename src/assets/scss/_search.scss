@@ -1,50 +1,24 @@
 .searchbar {
-  position: relative;
-  width: 270px;
-  height: 40px;
-  padding: 5px 15px 5px 15px;
-  border: 2px solid $white;
-  border-radius: 40px;
-
-  form {
-    width: 100%;
-
-    .form-group {
-      margin-bottom: 0px;
-    }
-  }
-
-  .searchbar-input {
-    height: 30px;
-    border: none;
-    color: $white;
-    &:focus {
-      color: $white;
-      background-color: $black;
-      border-color: transparent;
-      box-shadow: none;
-      outline: none;
-    }
-    &::placeholder {
-      /* Chrome, Firefox, Opera, Safari 10.1+ */
-      color: $white;
-      opacity: 1; /* Firefox */
-    }
-
-    &:-ms-input-placeholder {
-      /* Internet Explorer 10-11 */
-      color: $white;
-    }
-
-    &::-ms-input-placeholder {
-      /* Microsoft Edge */
-      color: $white;
-    }
-  }
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 240px;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid $line;
+  border-radius: 999px;
+  background: $panel;
+  color: $muted;
 }
 
-@include media-responsive(max-width, 991px) {
-  .searchbar {
-    width: 250px;
-  }
+.searchbar-input {
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: $white;
+}
+
+.searchbar-input::placeholder {
+  color: $muted;
 }

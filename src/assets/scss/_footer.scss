@@ -1,16 +1,30 @@
 .footer {
-  margin-top: 3rem !important;
-  margin-bottom: 3rem !important;
-  width: 100%;
-  .heart {
-    color: $red;
-  }
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 48px 0 32px;
+  color: $muted;
 }
 
-.space-left-7 {
-  margin-left: 7px;
+.footer a {
+  color: $accent;
 }
 
-.space-left-15 {
-  margin-left: 15px;
+.footer__link {
+  color: $accent;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer__link:hover,
+.footer__link:focus {
+  color: $white;
+  text-decoration: underline;
+}
+
+.footer img {
+  height: 18px;
 }

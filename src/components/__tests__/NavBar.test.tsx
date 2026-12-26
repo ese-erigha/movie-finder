@@ -6,7 +6,9 @@ import { createMemoryHistory } from 'history';
 import { routeFilters } from 'helper';
 import { WEBSITE_NAME } from '../../constants';
 
-jest.mock('components/SearchForm', () => () => <div data-testid="search-form" />);
+vi.mock('components/SearchForm', () => ({
+  default: () => <div data-testid="search-form" />,
+}));
 
 describe('NavBar', () => {
   let dom: HTMLElement;
@@ -35,5 +37,16 @@ describe('NavBar', () => {
 
   test('should render search form', () => {
     expect(screen.getByTestId('search-form')).toBeInTheDocument();
+  });
+
+  test('when the route is a search page, then no category link is active', () => {
+    const history = createMemoryHistory();
+    history.push('/search/dune');
+    const { container } = render(
+      <Router history={history}>
+        <NavBar />
+      </Router>,
+    );
+    expect(container.getElementsByClassName('active').length).toBe(0);
   });
 });

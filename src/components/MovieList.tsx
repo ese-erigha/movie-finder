@@ -2,6 +2,7 @@ import React from 'react';
 import ReactPaginate from 'react-paginate';
 import MovieCard from 'components/MovieCard';
 import { Genre, Movie } from 'types';
+import { capPageCount } from 'helper';
 
 export type Props = {
   movies: Movie[];
@@ -16,10 +17,7 @@ const MovieList = (props: Props) => {
 
   return (
     <>
-      <div
-        data-testid="movie-list"
-        className="d-flex flex-wrap justify-content-md-between justify-content-center"
-      >
+      <div data-testid="movie-list" className="movie-grid">
         {props.movies.map((movie) => (
           <MovieCard key={`${movie.id}${movie.title}`} movie={movie} genres={props.genres} />
         ))}
@@ -29,9 +27,9 @@ const MovieList = (props: Props) => {
         nextLabel="&rarr;"
         breakLabel="..."
         breakClassName="break-me"
-        pageCount={props.pageCount}
-        marginPagesDisplayed={2}
-        pageRangeDisplayed={5}
+        pageCount={capPageCount(props.pageCount)}
+        marginPagesDisplayed={1}
+        pageRangeDisplayed={3}
         onPageChange={props.onPageChange}
         disableInitialCallback={true}
         initialPage={props.initialPage}

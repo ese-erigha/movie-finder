@@ -27,3 +27,12 @@ export const buildGenreText = (genres: Genre[], movieGenreIds?: number[]) => {
 export const getInitialPage = (page?: string) => (page ? parseInt(page, 10) - 1 : 0);
 
 export const formatVote = (vote: number) => parseFloat(vote.toFixed(1));
+
+export const MAX_TMDB_PAGE = 500;
+
+export const capPageCount = (pageCount: number) => Math.min(pageCount, MAX_TMDB_PAGE);
+
+export const getReleaseYear = (releaseDate?: string) => {
+  if (!releaseDate) return '';
+  return releaseDate.slice(0, 4);
+};

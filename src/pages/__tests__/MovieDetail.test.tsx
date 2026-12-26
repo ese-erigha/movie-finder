@@ -10,22 +10,30 @@ import AppContextProvider, { AppContext } from 'context/AppContextManager';
 import { genres, imageResponse, movie, moviesResponse, personnelResponse } from 'fixtures';
 import { route } from 'routes';
 
-jest.mock('api/genreService');
-jest.mock('api/movieService');
-jest.mock('components/movie/BackDrop', () => () => <div data-testid="backdrop" />);
-jest.mock('components/movie/Description', () => () => <div data-testid="description" />);
-jest.mock('components/movie/Cast', () => () => <div data-testid="cast" />);
-jest.mock('components/movie/Gallery', () => () => <div data-testid="gallery" />);
-jest.mock('components/movie/RecommendationList', () => () => (
-  <div data-testid="recommendationList" />
-));
+vi.mock('api/genreService');
+vi.mock('api/movieService');
+vi.mock('components/movie/BackDrop', () => ({
+  default: () => <div data-testid="backdrop" />,
+}));
+vi.mock('components/movie/Description', () => ({
+  default: () => <div data-testid="description" />,
+}));
+vi.mock('components/movie/Cast', () => ({
+  default: () => <div data-testid="cast" />,
+}));
+vi.mock('components/movie/Gallery', () => ({
+  default: () => <div data-testid="gallery" />,
+}));
+vi.mock('components/movie/RecommendationList', () => ({
+  default: () => <div data-testid="recommendationList" />,
+}));
 
 const mockGetMovie = getMovie as jest.MockedFunction<typeof getMovie>;
 const mockGetActors = getActors as jest.MockedFunction<typeof getActors>;
 const mockGetMovieImages = getMovieImages as jest.MockedFunction<typeof getMovieImages>;
 const mockGetRecommendations = getRecommendations as jest.MockedFunction<typeof getRecommendations>;
 const mockFetchGenres = fetchGenres as jest.MockedFunction<typeof fetchGenres>;
-const setGenres = jest.fn();
+const setGenres = vi.fn();
 
 describe('Home', () => {
   beforeEach(() => {
@@ -73,5 +81,24 @@ describe('Home', () => {
     expect(screen.getByTestId('cast')).toBeInTheDocument();
     expect(screen.getByTestId('gallery')).toBeInTheDocument();
     expect(screen.getByTestId('recommendationList')).toBeInTheDocument();
+  });
+
+  test('when the movie detail request fails, then it shows the error state', async () => {
+    mockGetMovie.mockReset();
+    mockGetMovie.mockRejectedValueOnce(new Error('network'));
+    const history = createMemoryHistory();
+    history.push(`/movie/1234567`);
+    render(
+      <HelmetProvider>
+        <AppContextProvider>
+          <Router history={history}>
+            <Route path={route.movie}>
+              <MovieDetail />
+            </Route>
+          </Router>
+        </AppContextProvider>
+      </HelmetProvider>,
+    );
+    await waitFor(() => expect(screen.getByTestId('error-state')).toBeInTheDocument());
   });
 });

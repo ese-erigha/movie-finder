@@ -8,6 +8,11 @@ import Button from 'react-bootstrap/Button';
 const WithErrorHandler = ({ children }: PageProps) => {
   const { error, clearErrorHandler } = useHttpErrorHandler(axiosInstance);
   const showModal = !!error?.message;
+  const retryHandler = () => {
+    clearErrorHandler();
+    window.location.reload();
+  };
+
   return (
     <>
       {showModal && (
@@ -17,6 +22,7 @@ const WithErrorHandler = ({ children }: PageProps) => {
           backdrop="static"
           keyboard={false}
           centered={true}
+          className="error-modal"
         >
           <Modal.Header closeButton>
             <Modal.Title>Error</Modal.Title>
@@ -25,6 +31,9 @@ const WithErrorHandler = ({ children }: PageProps) => {
           <Modal.Footer>
             <Button data-testid="close-button" variant="secondary" onClick={clearErrorHandler}>
               Close
+            </Button>
+            <Button variant="warning" onClick={retryHandler}>
+              Try again
             </Button>
           </Modal.Footer>
         </Modal>

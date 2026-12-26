@@ -11,7 +11,7 @@ import {
 import { movie, genres, images, moviesResponse, personnelResponse, imageResponse } from 'fixtures';
 import { ImageResponse } from 'types';
 
-jest.mock('api/httpClient');
+vi.mock('api/httpClient');
 
 const mockAxiosInstance = axiosInstance as jest.Mocked<typeof axiosInstance>;
 

@@ -11,23 +11,25 @@ import { genres, moviesResponse } from 'fixtures';
 import userEvent from '@testing-library/user-event';
 import { route } from 'routes';
 
-jest.mock('api/genreService');
-jest.mock('api/movieService');
+vi.mock('api/genreService');
+vi.mock('api/movieService');
 
 const mockGetMovies = getMovies as jest.MockedFunction<typeof getMovies>;
 const category = 'popular';
 const mockFetchGenres = fetchGenres as jest.MockedFunction<typeof fetchGenres>;
-const setGenres = jest.fn();
-const mockHistoryPush = jest.fn();
+const setGenres = vi.fn();
+const mockHistoryPush = vi.fn();
 
-jest.mock('react-router-dom', () => ({
+vi.mock('react-router-dom', async () => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  ...(jest.requireActual('react-router-dom') as any),
-  __esModule: true,
-  useHistory: () => ({
-    push: mockHistoryPush,
-  }),
-}));
+  const actual = await vi.importActual<any>('react-router-dom');
+  return {
+    ...actual,
+    useHistory: () => ({
+      push: mockHistoryPush,
+    }),
+  };
+});
 
 describe('Home', () => {
   beforeEach(() => {
@@ -77,11 +79,32 @@ describe('Home', () => {
     expect(items[4].firstChild?.textContent).toEqual('4');
     expect(items[5].firstChild?.textContent).toEqual('→');
 
-    window.scrollTo = jest.fn();
+    window.scrollTo = vi.fn();
 
     // Fire click event on pagination
     userEvent.click(screen.getByText(/4/));
     expect(mockHistoryPush).toHaveBeenCalledWith(`/movies/${category}/4`);
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+  });
+
+  test('when the movie request fails, then it shows the error state', async () => {
+    mockGetMovies.mockReset();
+    mockFetchGenres.mockReset();
+    mockFetchGenres.mockResolvedValueOnce(genres);
+    mockGetMovies.mockRejectedValueOnce(new Error('network'));
+    const history = createMemoryHistory();
+    history.push(`/movies/${category}`);
+    render(
+      <HelmetProvider>
+        <AppContextProvider>
+          <Router history={history}>
+            <Route path={route.home}>
+              <Home />
+            </Route>
+          </Router>
+        </AppContextProvider>
+      </HelmetProvider>,
+    );
+    await waitFor(() => expect(screen.getByTestId('error-state')).toBeInTheDocument());
   });
 });

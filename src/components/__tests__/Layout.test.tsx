@@ -6,8 +6,8 @@ import { PageProps } from 'types';
 const createTestProps = (props: PageProps): PageProps => ({ ...props });
 const node = <div data-testid="child" />;
 
-jest.mock('components/Navbar', () => () => <div data-testid="navbar" />);
-jest.mock('components/Footer', () => () => <div data-testid="footer" />);
+vi.mock('components/NavBar', () => ({ default: () => <div data-testid="navbar" /> }));
+vi.mock('components/Footer', () => ({ default: () => <div data-testid="footer" /> }));
 
 describe('Layout', () => {
   let dom: RenderResult;

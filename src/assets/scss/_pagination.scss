@@ -1,28 +1,23 @@
 ul.pagination {
   justify-content: center;
-  color: $gray-300;
-  font-size: 1.2em;
-  margin: 5px 0 0 0;
-  background-color: rgba(0, 0, 0, 0.5);
-  li {
-    padding: 15px;
-    a {
-      color: $gray-300;
-      padding: 5px;
-      cursor: pointer;
-      outline: none;
-    }
+  gap: 6px;
+  margin: 28px 0 0;
+}
 
-    &.disabled {
-      a {
-        cursor: not-allowed;
-        color: $gray-600;
-      }
-    }
+ul.pagination li a {
+  color: $muted;
+  padding: 8px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
 
-    &.active {
-      background-color: $green;
-      border: 1px solid $green;
-    }
-  }
+ul.pagination li.active a,
+ul.pagination li a:hover {
+  background: rgba(240, 195, 106, 0.16);
+  color: $white;
+}
+
+ul.pagination li.disabled a {
+  cursor: not-allowed;
+  opacity: 0.4;
 }

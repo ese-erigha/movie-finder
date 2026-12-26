@@ -1,6 +1,16 @@
 import { AxiosRequestConfig } from 'axios';
 import { GenreResponse, ImageResponse, Movie, MoviesResponse, PersonnelResponse } from 'types';
 import { axiosInstance } from 'api/httpClient';
+import { useFixtures } from 'config';
+import {
+  getFixtureActors,
+  getFixtureGenres,
+  getFixtureMovie,
+  getFixtureMovieImages,
+  getFixtureMovies,
+  getFixtureRecommendations,
+  searchFixtureMovies,
+} from 'api/fixtureService';
 
 const MOVIE_IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/';
 const MOVIE_PATH = '/movie';
@@ -24,27 +34,39 @@ const fetchData = async <T>(path: string, config?: AxiosRequestConfig): Promise<
 };
 
 export const getMovies = (params: { category: string; page: number }) =>
-  fetchData<MoviesResponse>(`${MOVIE_PATH}/${params.category}`, { params: { page: params.page } });
+  useFixtures
+    ? getFixtureMovies(params)
+    : fetchData<MoviesResponse>(`${MOVIE_PATH}/${params.category}`, {
+        params: { page: params.page },
+      });
 
 export const searchMovies = (params: { query: string; page: number }) =>
-  fetchData<MoviesResponse>(`/search/movie`, {
-    params: { query: params.query, page: params.page },
-  });
+  useFixtures
+    ? searchFixtureMovies(params)
+    : fetchData<MoviesResponse>(`/search/movie`, {
+        params: { query: params.query, page: params.page },
+      });
 
-export const getGenres = () => fetchData<GenreResponse>(GENRE_LIST_PATH);
+export const getGenres = () =>
+  useFixtures ? getFixtureGenres() : fetchData<GenreResponse>(GENRE_LIST_PATH);
 
-export const getMovie = (id: string) => fetchData<Movie>(`${MOVIE_PATH}/${id}`);
+export const getMovie = (id: string) =>
+  useFixtures ? getFixtureMovie(id) : fetchData<Movie>(`${MOVIE_PATH}/${id}`);
 
 export const getActors = (id: string) =>
-  fetchData<PersonnelResponse>(`${MOVIE_PATH}/${id}/credits`);
+  useFixtures ? getFixtureActors(id) : fetchData<PersonnelResponse>(`${MOVIE_PATH}/${id}/credits`);
 
 export const getMovieImages = (id: string) =>
-  fetchData<ImageResponse>(`${MOVIE_PATH}/${id}/images`, { params: { language: 'null' } });
+  useFixtures
+    ? getFixtureMovieImages(id)
+    : fetchData<ImageResponse>(`${MOVIE_PATH}/${id}/images`, { params: { language: 'null' } });
 
 export const getRecommendations = (id: string) =>
-  fetchData<MoviesResponse>(`${MOVIE_PATH}/${id}/recommendations`, {
-    params: {
-      language: 'null',
-      page: 1,
-    },
-  });
+  useFixtures
+    ? getFixtureRecommendations(id)
+    : fetchData<MoviesResponse>(`${MOVIE_PATH}/${id}/recommendations`, {
+        params: {
+          language: 'null',
+          page: 1,
+        },
+      });

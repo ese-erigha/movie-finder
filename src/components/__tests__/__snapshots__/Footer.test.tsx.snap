@@ -1,30 +1,22 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Footer renders the component 1`] = `
+exports[`Footer > renders the component 1`] = `
 <DocumentFragment>
   <footer
-    class="footer text-center mt-4 mb-4 white"
+    class="footer"
   >
     <span>
-      © 2021 made with
-    </span>
-    <i
-      aria-hidden="true"
-      class="fa fa-heart heart space-left-7"
-    />
-    <span
-      class="space-left-7"
-    >
-      by
+      © 2026 MFlix. Movie data from TMDB.
     </span>
     <a
-      class="space-left-7"
+      class="footer__link"
       href="https://github.com/eseerigha/movie-finder"
+      rel="noopener noreferrer"
+      target="_blank"
     >
       eseerigha
     </a>
     <a
-      class="space-left-15"
       data-testid="tmdb-link"
       href="https://developers.themoviedb.org/3/getting-started/introduction"
       rel="noopener noreferrer"
@@ -33,7 +25,7 @@ exports[`Footer renders the component 1`] = `
       <img
         class=""
         data-testid="tmdb-logo"
-        src="tmdb_logo.png"
+        src="/src/assets/img/tmdb_logo.png"
       />
     </a>
   </footer>

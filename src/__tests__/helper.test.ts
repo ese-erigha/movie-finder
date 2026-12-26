@@ -1,4 +1,10 @@
-import { getInitialPage, buildGenreText, getPathsFromCurrentLocation } from 'helper';
+import {
+  getInitialPage,
+  buildGenreText,
+  getPathsFromCurrentLocation,
+  capPageCount,
+  getReleaseYear,
+} from 'helper';
 import { genres, movie } from 'fixtures';
 
 describe('helper', () => {
@@ -30,6 +36,10 @@ describe('helper', () => {
         `"crime, thriller, action"`,
       );
     });
+
+    test('when a genre id is unknown, then it leaves an empty slot in the text', () => {
+      expect(buildGenreText(genres, [99])).toEqual('');
+    });
   });
 
   describe('getPathsFromCurrentLocation', () => {
@@ -39,6 +49,22 @@ describe('helper', () => {
     });
     test('should return basePath and param (as null)', () => {
       expect(getPathsFromCurrentLocation(`movies/${basePath}`)).toEqual({ basePath, param: null });
+    });
+  });
+
+  describe('capPageCount', () => {
+    test('when the page count is above the TMDB limit, then it returns 500', () => {
+      expect(capPageCount(1001)).toEqual(500);
+    });
+  });
+
+  describe('getReleaseYear', () => {
+    test('when a release date is present, then it returns the year', () => {
+      expect(getReleaseYear('2024-02-27')).toEqual('2024');
+    });
+
+    test('when a release date is missing, then it returns an empty string', () => {
+      expect(getReleaseYear()).toEqual('');
     });
   });
 });

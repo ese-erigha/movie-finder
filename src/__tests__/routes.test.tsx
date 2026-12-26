@@ -6,9 +6,9 @@ import { createMemoryHistory } from 'history';
 import LoadingSpinner from 'components/LoadingSpinner';
 import Routes from '../routes';
 
-jest.mock('pages/Home', () => () => <div>Home</div>);
-jest.mock('pages/Search', () => () => <div>Search</div>);
-jest.mock('pages/MovieDetail', () => () => <div>MovieDetail</div>);
+vi.mock('pages/Home', () => ({ default: () => <div>Home</div> }));
+vi.mock('pages/Search', () => ({ default: () => <div>Search</div> }));
+vi.mock('pages/MovieDetail', () => ({ default: () => <div>MovieDetail</div> }));
 
 const renderWithRouter = (route: string, component: JSX.Element) => {
   const history = createMemoryHistory({ initialEntries: ['/'] });

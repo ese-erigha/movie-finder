@@ -8,7 +8,7 @@ const Layout = (props: PageProps) => {
   return (
     <>
       <Navbar />
-      <div data-testid="container" className="container mt-100">
+      <div data-testid="container" className="app-shell">
         <main data-testid="main">{children}</main>
         <Footer data-testid="footer" />
       </div>

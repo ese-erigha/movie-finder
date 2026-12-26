@@ -2,7 +2,7 @@ import { fetchGenres } from 'api/genreService';
 import { getGenres } from 'api/movieService';
 import { genres } from 'fixtures';
 
-jest.mock('api/movieService');
+vi.mock('api/movieService');
 
 const mockGetGenres = getGenres as jest.MockedFunction<typeof getGenres>;
 

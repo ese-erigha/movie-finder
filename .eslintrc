@@ -64,7 +64,9 @@
             "**/*.test.jsx",
             "**/*.test.ts",
             "**/*.test.tsx",
-            "src/tests/**/*"
+            "src/tests/**/*",
+            "src/setupTests.ts",
+            "vite.config.ts"
           ]
         }
       ],

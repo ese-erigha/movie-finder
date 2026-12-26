@@ -10,14 +10,16 @@ const RecommendationList = (props: Props) => {
   const { movies, genres } = props;
 
   return (
-    <div className="movie-recommendations">
-      <h3 className="list-title list-title-dark mb-4">Recommendations</h3>
-      <div data-testid="movie-list" className="d-flex flex-wrap">
+    <section className="movie-recommendations">
+      <div className="section-heading">
+        <h3 className="list-title">Recommendations</h3>
+      </div>
+      <div data-testid="movie-list" className="movie-grid movie-grid--compact">
         {movies.map((movie) => (
           <MovieCard genres={genres} movie={movie} key={`m${movie.id}`} />
         ))}
       </div>
-    </div>
+    </section>
   );
 };
 

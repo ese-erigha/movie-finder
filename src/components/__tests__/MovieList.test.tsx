@@ -1,11 +1,12 @@
 import React from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 
 import MovieList, { Props } from 'components/MovieList';
 import { movie, genres } from 'fixtures';
 import { Mock } from 'ts-mockery';
 
-const handlePageChange = jest.fn();
+const handlePageChange = vi.fn();
 
 const props = Mock.of<Props>({
   movies: [movie],
@@ -16,18 +17,30 @@ const props = Mock.of<Props>({
 
 describe('MovieList', () => {
   test('should render list of movies for user', () => {
-    render(<MovieList {...props} onPageChange={handlePageChange} />);
+    render(
+      <MemoryRouter>
+        <MovieList {...props} onPageChange={handlePageChange} />
+      </MemoryRouter>,
+    );
     expect(screen.getByTestId('movie-list')).toBeInTheDocument();
   });
 
   test('should render movie card for user', () => {
-    render(<MovieList {...props} onPageChange={handlePageChange} />);
+    render(
+      <MemoryRouter>
+        <MovieList {...props} onPageChange={handlePageChange} />
+      </MemoryRouter>,
+    );
     const listElement = screen.getByTestId('movie-list');
     expect(listElement.childElementCount).toEqual(1);
   });
 
   test('should render pagination for user', () => {
-    render(<MovieList {...props} onPageChange={handlePageChange} />);
+    render(
+      <MemoryRouter>
+        <MovieList {...props} onPageChange={handlePageChange} />
+      </MemoryRouter>,
+    );
     const list = screen.getByRole('list');
     const { getAllByRole } = within(list);
     const items = getAllByRole('listitem');
@@ -46,7 +59,11 @@ describe('MovieList', () => {
 
   test('should render blank when movies are empty', () => {
     const updatedProps = { ...props, movies: [] };
-    render(<MovieList {...updatedProps} onPageChange={handlePageChange} />);
+    render(
+      <MemoryRouter>
+        <MovieList {...updatedProps} onPageChange={handlePageChange} />
+      </MemoryRouter>,
+    );
     expect(screen.queryByTestId('movie-list')).toBeNull();
     expect(screen.queryByRole('list')).toBeNull();
   });

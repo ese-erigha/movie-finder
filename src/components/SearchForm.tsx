@@ -1,6 +1,4 @@
 import React, { ChangeEvent, useEffect, useCallback, useState } from 'react';
-import Form from 'react-bootstrap/Form';
-import FormGroup from 'react-bootstrap/FormGroup';
 import { useHistory, useLocation } from 'react-router-dom';
 import debounce from 'lodash.debounce';
 import { getPathsFromCurrentLocation } from 'helper';
@@ -32,7 +30,6 @@ const Search = (): JSX.Element => {
     debounceSearch(query);
   };
 
-  // Runs only once - when page loads
   useEffect(() => {
     const defaultValue = '';
     const inputValue = basePath === SEARCH_PATH ? param ?? defaultValue : defaultValue;
@@ -41,19 +38,16 @@ const Search = (): JSX.Element => {
   }, []);
 
   return (
-    <div className="searchbar d-flex justify-content-start align-items-center">
-      <i className="fa fa-search white" aria-hidden="true" />
-      <Form>
-        <FormGroup>
-          <Form.Control
-            type="text"
-            placeholder="Search by movie title"
-            value={input}
-            onChange={onChangeHandler}
-            className="searchbar-input no-border-radius bg-black"
-          />
-        </FormGroup>
-      </Form>
+    <div className="searchbar">
+      <i className="fa fa-search" aria-hidden="true" />
+      <input
+        type="text"
+        placeholder="Search by movie title"
+        value={input}
+        onChange={onChangeHandler}
+        className="searchbar-input"
+        aria-label="Search by movie title"
+      />
     </div>
   );
 };
