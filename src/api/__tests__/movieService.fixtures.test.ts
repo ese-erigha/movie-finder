@@ -1,6 +1,4 @@
 vi.mock('config', () => ({
-  MOVIE_DB_API_KEY: undefined,
-  MOVIE_DB_BASE_URL: undefined,
   useFixtures: true,
 }));
 

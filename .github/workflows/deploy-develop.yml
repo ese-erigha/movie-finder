@@ -1,0 +1,30 @@
+name: Deploy develop
+
+on:
+  pull_request:
+  push:
+    branches: [develop]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CF_SEND_TELEMETRY: "false"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - run: yarn lint:eslint
+      - run: yarn test
+      - run: yarn build
+        env:
+          VITE_USE_FIXTURES: "true"
+      - run: yarn cf deploy --prebuilt --dry-run
+      - if: github.event_name == 'push'
+        run: yarn cf deploy --prebuilt
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

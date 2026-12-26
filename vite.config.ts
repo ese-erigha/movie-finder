@@ -1,8 +1,13 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
+const isTest = process.env.VITEST === 'true';
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    ...(isTest ? [] : [import('@cloudflare/vite-plugin').then((plugin) => plugin.cloudflare())]),
+  ],
   define: {
     global: 'globalThis',
   },
@@ -19,7 +24,14 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],
-      exclude: ['src/App.tsx', 'src/index.tsx', 'src/reportWebVitals.ts', 'src/**/*.d.ts'],
+      exclude: [
+        'src/App.tsx',
+        'src/index.tsx',
+        'src/reportWebVitals.ts',
+        'src/**/*.d.ts',
+        'worker/**/*.test.ts',
+        'cloudflare.config.ts',
+      ],
       thresholds: {
         statements: 80,
         branches: 80,

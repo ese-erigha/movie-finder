@@ -2,3 +2,5 @@ dist
 coverage
 build
 node_modules
+.cloudflare
+worker

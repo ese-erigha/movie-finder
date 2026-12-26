@@ -1,10 +1,9 @@
 import { axiosInstance } from 'api/httpClient';
-import * as config from '../../config';
 
 describe('axiosInstance', () => {
-  test('should be defined', () => {
-    expect(axiosInstance.defaults.baseURL).toEqual(config.MOVIE_DB_BASE_URL);
-    expect(axiosInstance.defaults.params.api_key).toEqual(config.MOVIE_DB_API_KEY);
+  test('when the client starts, then it calls the Worker API without a TMDB key', () => {
+    expect(axiosInstance.defaults.baseURL).toEqual('/api');
+    expect(axiosInstance.defaults.params.api_key).toBeUndefined();
     expect(axiosInstance.defaults.params.language).toEqual('en-US');
   });
 });
