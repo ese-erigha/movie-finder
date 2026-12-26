@@ -5,6 +5,7 @@ import WithErrorHandler from 'hoc/withErrorHandler';
 import AppContextProvider from 'context/AppContextManager';
 import Layout from 'components/Layout';
 import LoadingSpinner from 'components/LoadingSpinner';
+import ScrollToTop from 'components/ScrollToTop';
 import Routes from './routes';
 import 'assets/scss/custom.scss';
 
@@ -15,6 +16,7 @@ function App() {
         <WithErrorHandler>
           <div className="App">
             <Router>
+              <ScrollToTop />
               <Layout>
                 <Suspense fallback={<LoadingSpinner />}>
                   <Routes />
